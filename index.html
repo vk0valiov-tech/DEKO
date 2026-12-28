@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DEKO AI Observer</title>
+<style>
+body {
+  background:#10141f;
+  color:white;
+  font-family:Arial;
+  text-align:center;
+  padding:25px;
+}
+h1 {color:#00e5ff}
+.card {
+  background:#202a3b;
+  padding:20px;
+  border-radius:15px;
+  margin-top:20px;
+}
+button {
+  background:#00c8db;
+  border:0;
+  padding:15px;
+  border-radius:10px;
+  font-size:17px;
+}
+</style>
+</head>
+<body>
+<h1>DEKO AI OBSERVER</h1>
+<p>Интеллектуальный наблюдатель</p>
+<div class="card">
+<h2>Casino Monitor</h2>
+<p id="status">Система запущена</p>
+<button onclick="analyze()">Анализировать</button>
+</div>
+<script>
+function analyze(){
+document.getElementById("status").innerText =
+"Наблюдение активно. Результаты игр не гарантированы.";
+}
+</script>
+</body>
+</html>
