@@ -1,119 +1,91 @@
-
 <!DOCTYPE html>
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>DEKO AI Observer 2.0</title>
+<meta name="theme-color" content="#07101e">
+<title>DEKO 3.0</title>
 <style>
-body {
-  background:#10141f;color:white;
-  font-family:Arial;padding:20px;
-}
-h1 {color:#00e5ff;text-align:center}
-.card {
-  background:#202a3b;padding:18px;
-  border-radius:15px;margin:15px 0;
-}
-input,button {
-  box-sizing:border-box;width:100%;
-  padding:13px;margin:7px 0;
-  border:0;border-radius:9px;font-size:16px;
-}
-input {background:#fff;color:#111}
-button {background:#00c8db;color:#00141b;font-weight:bold}
-.entry {
-  background:#303d50;padding:12px;
-  border-radius:9px;margin:10px 0;
-}
-small {color:#aab8ca}
-.delete {background:#a83245;color:white}
+:root{--bg:#07101e;--panel:#102039;--cyan:#00dcff;--muted:#91a9c5;--line:#24415f}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#123454 0,#07101e 58%);color:#eaf7ff;font:15px Arial,sans-serif;min-height:100vh}
+header{text-align:center;padding:24px 12px 16px}.logo{font-size:35px;font-weight:900;letter-spacing:6px;color:var(--cyan);text-shadow:0 0 20px #00cfff}.sub{font-size:10px;letter-spacing:3px;color:var(--muted);margin-top:7px}
+nav{display:flex;gap:6px;padding:9px;overflow-x:auto;position:sticky;top:0;background:#07101eef;z-index:3;border-block:1px solid var(--line)}nav button{flex:1;white-space:nowrap;background:#132944;border:1px solid var(--line);border-radius:9px;color:#b9d5ed;padding:11px 9px}nav button.active{color:var(--cyan);border-color:var(--cyan);background:#07364b}
+main{max-width:760px;margin:auto;padding:13px}.page{display:none}.page.active{display:block}.panel{background:linear-gradient(145deg,#122741,#0b1729);border:1px solid var(--line);border-radius:15px;padding:17px;margin-bottom:13px;box-shadow:0 8px 25px #0005}
+h2{font-size:18px;color:var(--cyan);margin:0 0 13px}h3{font-size:14px;color:#c9e8ff}.muted{color:var(--muted);font-size:12px;line-height:1.5}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}.stat{background:#071526;border:1px solid var(--line);padding:13px;border-radius:11px}.stat small{display:block;color:var(--muted);margin-bottom:7px}.value{font-size:26px;font-weight:bold;color:var(--cyan)}
+button,input,select{font:inherit}button{cursor:pointer}.action{width:100%;margin-top:8px;padding:12px;border:0;border-radius:9px;background:linear-gradient(90deg,#087da7,#0758a8);color:white;font-weight:bold}.secondary{background:#172d47;border:1px solid #31516c}.danger{background:#542331}
+input,select{width:100%;padding:12px;margin:6px 0 12px;background:#071321;border:1px solid #29445f;border-radius:9px;color:white}.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:7px}.grid button{padding:13px 3px;border-radius:9px;background:#112b45;color:white;border:1px solid #315875}.grid button:active{background:#075a79}
+.item{padding:10px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:8px;font-size:13px}.bar{height:9px;background:#20354e;border-radius:8px;overflow:hidden;margin:6px 0 12px}.bar span{display:block;height:100%;background:linear-gradient(90deg,#087da7,#00e5ff)}
+footer{text-align:center;color:#607b98;font-size:11px;padding:22px}
 </style>
 </head>
 <body>
-
-<h1>DEKO AI OBSERVER</h1>
-<p style="text-align:center">Версия 2.0 | История наблюдений</p>
-
-<div class="card">
-<h3>Новая запись</h3>
-<input id="game" placeholder="Название игры">
-<input id="result" placeholder="Наблюдаемый результат">
-<button onclick="addEntry()">Сохранить наблюдение</button>
-</div>
-
-<div class="card">
-<h3>История наблюдений</h3>
-<p id="count">Всего записей: 0</p>
-<div id="history"></div>
-<button class="delete" onclick="clearHistory()">Очистить историю</button>
-</div>
-
+<header><div class="logo">DEKO</div><div class="sub">AI OBSERVER · VERSION 3.0</div></header>
+<nav>
+<button class="active" data-page="home">Главная</button>
+<button data-page="blackjack">Blackjack</button>
+<button data-page="crazy">Crazy Time</button>
+<button data-page="stats">Статистика</button>
+</nav>
+<main>
+<section id="home" class="page active">
+<div class="panel"><h2>Панель управления</h2><p class="muted">Журнал наблюдений и инструменты подсчёта. Данные хранятся локально в браузере этого устройства.</p>
+<div class="stats">
+<div class="stat"><small>Всего записей</small><div class="value" id="total">0</div></div>
+<div class="stat"><small>Карты Blackjack</small><div class="value" id="bjtotal">0</div></div>
+<div class="stat"><small>Раунды Crazy Time</small><div class="value" id="cttotal">0</div></div>
+<div class="stat"><small>Локальное хранилище</small><div class="value" style="font-size:17px">АКТИВНО</div></div>
+</div></div>
+<div class="panel"><h2>Быстрый доступ</h2><button class="action" onclick="go('blackjack')">Открыть Blackjack Hi-Lo</button><button class="action secondary" onclick="go('crazy')">Открыть журнал Crazy Time</button></div>
+<div class="panel"><h2>Важно</h2><p class="muted">DEKO считает только введённые тобой карты и результаты. Он не подключён к казино, не видит реальные раздачи и не предсказывает случайные исходы. Подсчёт карт не гарантирует преимущество или выигрыш.</p></div>
+</section>
+<section id="blackjack" class="page">
+<div class="panel"><h2>BLACKJACK · HI-LO</h2><p class="muted">Нажимай карту после её появления. Значения Hi-Lo: 2–6 = +1; 7–9 = 0; 10, J, Q, K, A = −1.</p>
+<div class="stats"><div class="stat"><small>Running Count</small><div class="value" id="running">0</div></div><div class="stat"><small>True Count</small><div class="value" id="truecount">0</div></div></div>
+<h3>Выбери карту</h3><div class="grid" id="cardbuttons"></div>
+<label class="muted">Оставшиеся колоды (оценка)</label><input id="decks" type="number" min="0.5" max="12" step="0.5" value="6">
+<button class="action secondary" id="undo">Отменить последнюю карту</button><button class="action secondary" id="resetcards">Сбросить счёт</button>
+</div><div class="panel"><h2>Последние карты</h2><div id="cardhistory" class="muted">Пока карт нет.</div></div>
+</section>
+<section id="crazy" class="page">
+<div class="panel"><h2>CRAZY TIME · ЖУРНАЛ</h2><p class="muted">Выбери фактически выпавший сектор и сохрани результат. Журнал нужен для учёта прошлых результатов, а не для прогноза следующего.</p>
+<label class="muted">Результат раунда</label><select id="result"><option>1</option><option>2</option><option>5</option><option>10</option><option>Coin Flip</option><option>Cash Hunt</option><option>Pachinko</option><option>Crazy Time</option></select>
+<button class="action" id="addresult">Сохранить результат</button></div>
+<div class="panel"><h2>История Crazy Time</h2><div id="crazyhistory" class="muted">Записей пока нет.</div><button class="action danger" id="clearcrazy">Очистить историю Crazy Time</button></div>
+</section>
+<section id="stats" class="page">
+<div class="panel"><h2>СТАТИСТИКА</h2><div class="stats"><div class="stat"><small>Всего записей</small><div class="value" id="stotal">0</div></div><div class="stat"><small>Результатов Crazy Time</small><div class="value" id="sct">0</div></div></div><h3>Распределение записанных результатов</h3><div id="distribution" class="muted">Пока нет данных.</div></div>
+<div class="panel"><h2>Управление данными</h2><p class="muted">История хранится в localStorage браузера. Очистка данных браузера или смена устройства может удалить её.</p><button class="action danger" id="clearall">Удалить все данные DEKO</button></div>
+</section>
+</main>
+<footer>DEKO 3.0 · Локальный инструмент наблюдения</footer>
 <script>
-let entries = JSON.parse(
- localStorage.getItem("deko_history") || "[]"
-);
-
+const $=id=>document.getElementById(id);
+const read=(key,def)=>{try{return JSON.parse(localStorage.getItem(key))??def}catch(e){return def}};
+let cards=read('deko_cards',[]),results=read('deko_results',[]);
+const ranks=['2','3','4','5','6','7','8','9','10','J','Q','K','A'];
+function save(){localStorage.setItem('deko_cards',JSON.stringify(cards));localStorage.setItem('deko_results',JSON.stringify(results));render()}
+function go(id){document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x.id===id));document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x.dataset.page===id));}
+document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>go(b.dataset.page)));
+window.go=go;
+function count(){return cards.reduce((s,c)=>s+(Number(c.value)<=6?1:Number(c.value)>=10?-1:0),0)}
+function updateBJ(){let rc=count(),d=Math.max(.5,Number($('decks').value)||.5);$('running').textContent=rc;$('truecount').textContent=(rc/d).toFixed(1);$('cardhistory').innerHTML=cards.length?cards.slice(-18).reverse().map(c=>`<div class="item"><span>${c.rank}</span><span>${c.value>9?-1:c.value<=6?'+1':'0'}</span></div>`).join(''):'Пока карт нет.'}
+ranks.forEach(r=>{let b=document.createElement('button');b.textContent=r;b.addEventListener('click',()=>{let v=['J','Q','K','A'].includes(r)?11:r==='A'?11:Number(r);cards.push({rank:r,value:r==='A'?11:v});save()});$('cardbuttons').appendChild(b)});
+$('decks').addEventListener('input',updateBJ);
+$('undo').onclick=()=>{cards.pop();save()};
+$('resetcards').onclick=()=>{if(confirm('Сбросить счёт карт?')){cards=[];save()}};
+$('addresult').onclick=()=>{results.push({name:$('result').value,time:new Date().toLocaleString('ru-RU')});save()};
+$('clearcrazy').onclick=()=>{if(confirm('Удалить историю Crazy Time?')){results=[];save()}};
+$('clearall').onclick=()=>{if(confirm('Удалить всю историю и счёт карт?')){cards=[];results=[];save()}};
 function render(){
- document.getElementById("count").textContent =
- "Всего записей: " + entries.length;
-
- document.getElementById("history").innerHTML =
- entries.map((e,i)=>`
- <div class="entry">
- <b>${escapeHTML(e.game)}</b><br>
- ${escapeHTML(e.result)}<br>
- <small>${escapeHTML(e.date)}</small>
- <button class="delete" onclick="removeEntry(${i})">
- Удалить
- </button>
- </div>
- `).reverse().join("");
+let total=cards.length+results.length;
+$('total').textContent=total;$('bjtotal').textContent=cards.length;$('cttotal').textContent=results.length;
+$('stotal').textContent=total;$('sct').textContent=results.length;updateBJ();
+$('crazyhistory').innerHTML=results.length?results.slice().reverse().map(r=>`<div class="item"><strong>${escapeHTML(r.name)}</strong><span class="muted">${escapeHTML(r.time)}</span></div>`).join(''):'Записей пока нет.';
+let counts={};results.forEach(r=>counts[r.name]=(counts[r.name]||0)+1);
+$('distribution').innerHTML=results.length?Object.entries(counts).sort((a,b)=>b[1]-a[1]).map(([name,n])=>`<div>${escapeHTML(name)} — ${n} (${Math.round(n/results.length*100)}%)</div><div class="bar"><span style="width:${n/results.length*100}%"></span></div>`).join(''):'Пока нет данных.';
 }
-
-function escapeHTML(s){
- return String(s).replace(/[&<>"']/g,c=>({
- "&":"&amp;","<":"&lt;",">":"&gt;",
- '"':"&quot;","'":"&#39;"
- }[c]));
-}
-
-function addEntry(){
- let game=document.getElementById("game").value.trim();
- let result=document.getElementById("result").value.trim();
-
- if(!game || !result){
- alert("Заполни оба поля");
- return;
- }
-
- entries.push({
- game,result,
- date:new Date().toLocaleString("ru-RU")
- });
-
- save();
- document.getElementById("game").value="";
- document.getElementById("result").value="";
-}
-
-function removeEntry(i){
- entries.splice(i,1);
- save();
-}
-
-function clearHistory(){
- if(confirm("Удалить всю историю?")){
- entries=[];
- save();
- }
-}
-
-function save(){
- localStorage.setItem("deko_history",JSON.stringify(entries));
- render();
-}
-
+function escapeHTML(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 render();
 </script>
 </body>
