@@ -1,46 +1,120 @@
+
 <!DOCTYPE html>
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>DEKO AI Observer</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DEKO AI Observer 2.0</title>
 <style>
 body {
-  background:#10141f;
-  color:white;
-  font-family:Arial;
-  text-align:center;
-  padding:25px;
+  background:#10141f;color:white;
+  font-family:Arial;padding:20px;
 }
-h1 {color:#00e5ff}
+h1 {color:#00e5ff;text-align:center}
 .card {
-  background:#202a3b;
-  padding:20px;
-  border-radius:15px;
-  margin-top:20px;
+  background:#202a3b;padding:18px;
+  border-radius:15px;margin:15px 0;
 }
-button {
-  background:#00c8db;
-  border:0;
-  padding:15px;
-  border-radius:10px;
-  font-size:17px;
+input,button {
+  box-sizing:border-box;width:100%;
+  padding:13px;margin:7px 0;
+  border:0;border-radius:9px;font-size:16px;
 }
+input {background:#fff;color:#111}
+button {background:#00c8db;color:#00141b;font-weight:bold}
+.entry {
+  background:#303d50;padding:12px;
+  border-radius:9px;margin:10px 0;
+}
+small {color:#aab8ca}
+.delete {background:#a83245;color:white}
 </style>
 </head>
 <body>
+
 <h1>DEKO AI OBSERVER</h1>
-<p>Интеллектуальный наблюдатель</p>
+<p style="text-align:center">Версия 2.0 | История наблюдений</p>
+
 <div class="card">
-<h2>Casino Monitor</h2>
-<p id="status">Система запущена</p>
-<button onclick="analyze()">Анализировать</button>
+<h3>Новая запись</h3>
+<input id="game" placeholder="Название игры">
+<input id="result" placeholder="Наблюдаемый результат">
+<button onclick="addEntry()">Сохранить наблюдение</button>
 </div>
+
+<div class="card">
+<h3>История наблюдений</h3>
+<p id="count">Всего записей: 0</p>
+<div id="history"></div>
+<button class="delete" onclick="clearHistory()">Очистить историю</button>
+</div>
+
 <script>
-function analyze(){
-document.getElementById("status").innerText =
-"Наблюдение активно. Результаты игр не гарантированы.";
+let entries = JSON.parse(
+ localStorage.getItem("deko_history") || "[]"
+);
+
+function render(){
+ document.getElementById("count").textContent =
+ "Всего записей: " + entries.length;
+
+ document.getElementById("history").innerHTML =
+ entries.map((e,i)=>`
+ <div class="entry">
+ <b>${escapeHTML(e.game)}</b><br>
+ ${escapeHTML(e.result)}<br>
+ <small>${escapeHTML(e.date)}</small>
+ <button class="delete" onclick="removeEntry(${i})">
+ Удалить
+ </button>
+ </div>
+ `).reverse().join("");
 }
+
+function escapeHTML(s){
+ return String(s).replace(/[&<>"']/g,c=>({
+ "&":"&amp;","<":"&lt;",">":"&gt;",
+ '"':"&quot;","'":"&#39;"
+ }[c]));
+}
+
+function addEntry(){
+ let game=document.getElementById("game").value.trim();
+ let result=document.getElementById("result").value.trim();
+
+ if(!game || !result){
+ alert("Заполни оба поля");
+ return;
+ }
+
+ entries.push({
+ game,result,
+ date:new Date().toLocaleString("ru-RU")
+ });
+
+ save();
+ document.getElementById("game").value="";
+ document.getElementById("result").value="";
+}
+
+function removeEntry(i){
+ entries.splice(i,1);
+ save();
+}
+
+function clearHistory(){
+ if(confirm("Удалить всю историю?")){
+ entries=[];
+ save();
+ }
+}
+
+function save(){
+ localStorage.setItem("deko_history",JSON.stringify(entries));
+ render();
+}
+
+render();
 </script>
 </body>
 </html>
